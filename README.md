@@ -6,6 +6,8 @@ does the encoding whenever the machine has one.
 
 ![MoliCompressor — Compress tab](docs/images/compress.png)
 
+Current version: **1.0.3**.
+
 > MoliCompressor is **proprietary software**. The source is published for transparency; it is not
 > open source. See [LICENSE](LICENSE).
 
@@ -19,6 +21,12 @@ does the encoding whenever the machine has one.
   fails on a file, that file is retried in software instead of failing.
 - **Queue you can control.** Per-file progress, ETA per file and for the whole queue, predicted
   final size, cancel a single file or the whole queue, retry failures, folder tree preserved.
+- **Import without freezing.** Hundreds of files are scanned and probed off the UI thread with a live
+  import animation, so the window never turns into the white "not responding" overlay.
+- **Survives a crash or a power cut.** The queue is written to disk while it runs: on the next start
+  every finished file stays finished, and the one that was encoding restarts from its first frame.
+  FFmpeg writes to a temporary file next to the output, so the final path never holds a half-written
+  video.
 - **Audio like a real encoder.** Primary track, all tracks, **all tracks mixed into one**, or only
   the tracks you list (`1,3`). Plus codec, bitrate, sample rate and channel layout.
 - **Subtitles, metadata, fast start, deinterlace, denoise, keyframe interval, bitrate cap.**
@@ -31,10 +39,11 @@ does the encoding whenever the machine has one.
 
 ## Queue
 
-![Queue with ETA, predicted size and per-file cancel](docs/images/queue.png)
+![Queue with ETA, predicted size, open-folder button and per-file cancel](docs/images/queue.png)
 
 Every row shows before → predicted size, live percentage, remaining time and status. The × cancels
-that single file and the queue moves on; **Cancel all** stops after killing the current encode.
+that single file and the queue moves on; **Cancel all** stops after killing the current encode. The
+↗ button on a completed row opens the folder containing the compressed file.
 
 ## Console
 
@@ -84,9 +93,10 @@ Everything is an override on top of the preset, applied to the whole queue at st
 
 ## Install
 
-**Windows** — download `MoliCompressor_<version>_x64-setup.exe` from
+**Windows** — download `MoliCompressor_1.0.3_x64-setup.exe` from
 [Releases](https://github.com/Molinays/MoliCompressor/releases) (per-user install, no admin rights),
-or the portable `MoliCompressor.exe` bundle. FFmpeg and FFprobe ship with the app.
+or run the single-file `MoliCompressor_1.0.3_portable.exe`. It carries FFmpeg and FFprobe and
+starts without installing the app.
 
 **Linux** — download the `.AppImage`, `chmod +x` it and run. FFmpeg is bundled. The AppImage is also
 the package the updater can replace in place; a distro package would have to be updated by the
@@ -117,8 +127,8 @@ More flags (`--crf`, `--container`, `--encoder`, `--speed`, `--resolution`, `--f
 ## Website
 
 The marketing site lives in [`site/`](site/index.html) — a single static page (no build step, no
-CDN): glass panels, particles, a CSS-3D cube and continuous animations that are not disabled by
-`prefers-reduced-motion`. Open it locally, or enable **Settings → Pages → Source: GitHub Actions** to
+CDN): electric-blue HUD styling, a WebGL plasma shader, particles, a compressing CSS-3D cube,
+terminal typing and animations that are not disabled by `prefers-reduced-motion`. Open it locally, or enable **Settings → Pages → Source: GitHub Actions** to
 publish it with `.github/workflows/pages.yml`.
 
 ## Documentation

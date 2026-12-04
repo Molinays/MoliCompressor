@@ -1,0 +1,14 @@
+{
+  "name": "molicompressor",
+  "private": true,
+  "version": "1.0.3",
+  "description": "Batch video and photo compressor built with Tauri 2",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "bundle": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

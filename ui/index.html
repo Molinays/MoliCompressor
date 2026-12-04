@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MoliCompressor</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="glow-field" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="icon.png" alt="" />
+        <div class="brand-text">
+          <h1>Moli<span>Compressor</span></h1>
+          <p id="brandSub">Batch video &amp; photo compression</p>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-view="encode">Compress</button>
+        <button class="tab" data-view="queue">
+          Queue <span class="tab-badge" id="tabBadge">0</span>
+        </button>
+        <button class="tab" data-view="settings">Settings</button>
+        <button class="tab" data-view="info">Info</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="chip" id="gpuBadge" title="Available hardware encoders">Scanning GPU…</span>
+        <span class="chip ghost" id="engineChip" title="Compression engine">FFmpeg</span>
+        <button class="chip update-chip" id="updateChip" hidden>Update available</button>
+        <span class="chip ghost" id="versionChip">v1.0.3</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ------------------------------------------------ compress -->
+      <section class="view" id="viewEncode">
+        <div class="encode-grid">
+          <section class="pane pane-source">
+            <div class="drop" id="drop">
+              <div class="drop-icon-wrap">
+                <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M24 8v20m0 0l-8-8m8 8l8-8" />
+                  <path d="M10 32v4a4 4 0 004 4h20a4 4 0 004-4v-4" />
+                </svg>
+              </div>
+              <strong>Drop videos or folders</strong>
+              <span>Whole folders are scanned recursively: one file at a time, folder tree preserved.</span>
+              <div class="drop-actions">
+                <button class="btn small" id="btnPickFiles">Choose files</button>
+                <button class="btn small" id="btnPickFolder">Choose folder</button>
+              </div>
+            </div>
+
+            <div class="import" id="importPanel" hidden>
+              <div class="import-row">
+                <span class="import-spinner" aria-hidden="true"></span>
+                <strong id="importTitle">Scanning folders</strong>
+                <span class="import-count" id="importCount">0 found</span>
+              </div>
+              <div class="import-track"><i id="importBar"></i></div>
+              <span class="import-stage" id="importStage">Counting videos and photos…</span>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2>Output</h2>
+              </div>
+              <div class="path-row">
+                <input id="outputDir" type="text" readonly spellcheck="false" />
+                <button class="btn icon" id="btnOutput" title="Change folder">…</button>
+                <button class="btn icon" id="btnOpenOutput" title="Open folder">↗</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-head">
+                <h2>Engine</h2>
+                <span class="section-hint" id="gpuHint">—</span>
+              </div>
+              <div class="segmented" id="gpuMode">
+                <button class="seg active" data-mode="force">Max GPU</button>
+                <button class="seg" data-mode="cpu">CPU only</button>
+              </div>
+              <div class="section-head sub">
+                <h2>CPU load</h2>
+                <span class="section-hint" id="cpuHint">—</span>
+              </div>
+              <div class="segmented" id="cpuMode">
+                <button class="seg active" data-mode="balanced">Balanced</button>
+                <button class="seg" data-mode="max">Max speed</button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" id="btnStart">
+                <span class="btn-label">Compress</span>
+                <span class="btn-sub" id="btnStartSub">No files</span>
+              </button>
+              <button class="btn danger ghost" id="btnCancel" hidden>Cancel</button>
+              <button class="btn ghost" id="btnConsole" title="Show FFmpeg output and errors">
+                Console
+              </button>
+            </div>
+          </section>
+
+          <section class="pane pane-presets">
+            <div class="pane-head">
+              <h2>Presets</h2>
+              <span class="section-hint">Starting point · higher CRF = smaller file</span>
+            </div>
+            <div class="presets" id="presets"></div>
+            <div class="queue-peek" id="queuePeek">
+              <span id="queuePeekText">Queue is empty</span>
+              <button class="btn tiny" id="btnGoQueue">Open queue →</button>
+            </div>
+          </section>
+
+          <section class="pane pane-advanced">
+            <div class="pane-head">
+              <h2>Advanced settings</h2>
+              <div class="pane-head-side">
+                <span class="adv-state" id="advState">Preset values</span>
+                <button class="btn tiny" id="btnResetCustom" hidden>Reset</button>
+              </div>
+            </div>
+            <div class="adv-grid" id="advGrid"></div>
+            <p class="adv-note">
+              Overrides apply to the whole queue and take effect when you start. With "Max GPU" the
+              hardware encoder replaces the preset one whenever it is available.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------ queue -->
+      <section class="view" id="viewQueue" hidden>
+        <div class="queue-top">
+          <div class="queue-eta">
+            <span class="metric-label">Time remaining</span>
+            <strong id="queueEta">—</strong>
+            <span class="metric-sub" id="queueEtaSub">waiting</span>
+          </div>
+          <div class="summary-grid">
+            <div class="metric">
+              <span class="metric-label">Files</span>
+              <strong id="statFiles">0</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Before</span>
+              <strong id="statBefore">0 B</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Predicted</span>
+              <strong id="statPredicted">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">After</span>
+              <strong id="statAfter">0 B</strong>
+            </div>
+            <div class="metric accent">
+              <span class="metric-label">Saved</span>
+              <strong id="statSaved">—</strong>
+            </div>
+          </div>
+          <div class="queue-actions">
+            <button class="btn tiny" id="btnConsoleQueue" title="Show FFmpeg output and errors">Console</button>
+            <button class="btn tiny" id="btnCancelAll" title="Stop the queue after the current file">Cancel all</button>
+            <button class="btn tiny" id="btnRetryFailed" title="Put failed files back in the queue">Retry</button>
+            <button class="btn tiny" id="btnClear" title="Empty the queue">Clear</button>
+          </div>
+        </div>
+
+        <div class="bar big"><i id="queueBar"></i></div>
+
+        <div class="queue-cols">
+          <span>Type</span>
+          <span>File</span>
+          <span>Progress</span>
+          <span>Size</span>
+          <span>Time</span>
+          <span>Status</span>
+          <span></span>
+        </div>
+
+        <div class="rows-wrap">
+          <ul class="rows" id="queueList"></ul>
+          <div class="empty" id="queueEmpty">
+            <strong>Queue is empty</strong>
+            <span>Open Compress and drop videos or folders: every file shows its remaining time and final saving here.</span>
+          </div>
+        </div>
+      </section>
+      <!-- ------------------------------------------------ settings -->
+      <section class="view" id="viewSettings" hidden>
+        <div class="settings-grid">
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Appearance</h2>
+              <span class="section-hint">Saved automatically</span>
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>Theme</span></span>
+              <div class="segmented" id="setTheme">
+                <button class="seg active" data-value="oled">OLED black</button>
+                <button class="seg" data-value="graphite">Graphite</button>
+                <button class="seg" data-value="midnight">Midnight</button>
+              </div>
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>Accent colour</span></span>
+              <div class="swatches" id="setAccent">
+                <button class="swatch" data-value="blue" title="Blue" aria-label="Blue accent"></button>
+                <button class="swatch" data-value="cyan" title="Cyan" aria-label="Cyan accent"></button>
+                <button class="swatch" data-value="green" title="Green" aria-label="Green accent"></button>
+                <button class="swatch" data-value="violet" title="Violet" aria-label="Violet accent"></button>
+                <button class="swatch" data-value="amber" title="Amber" aria-label="Amber accent"></button>
+                <button class="swatch" data-value="rose" title="Rose" aria-label="Rose accent"></button>
+              </div>
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>Density</span></span>
+              <div class="segmented" id="setDensity">
+                <button class="seg active" data-value="comfortable">Comfortable</button>
+                <button class="seg" data-value="compact">Compact</button>
+              </div>
+            </div>
+            <label class="set-row">
+              <span class="set-text">
+                <strong>Background glow</strong>
+                <span>Soft light at the top of the window</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="setGlow" /><i></i></span>
+            </label>
+            <label class="set-row">
+              <span class="set-text">
+                <strong>Animations</strong>
+                <span>Turn off for instant transitions</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="setMotion" /><i></i></span>
+            </label>
+          </section>
+
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Session &amp; queue</h2>
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>Saved queue at startup</span></span>
+              <div class="segmented" id="setRestore">
+                <button class="seg" data-value="ask">Ask me</button>
+                <button class="seg" data-value="auto">Resume</button>
+                <button class="seg" data-value="never">Ignore</button>
+              </div>
+              <span class="set-note" id="restoreHint">The app asks before bringing yesterday's queue back.</span>
+            </div>
+            <label class="set-row">
+              <span class="set-text">
+                <strong>Open output folder when done</strong>
+                <span>Shows the files as soon as the queue finishes</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="setAutoOpen" /><i></i></span>
+            </label>
+            <label class="set-row">
+              <span class="set-text">
+                <strong>Confirm before clearing</strong>
+                <span>Asks before emptying the queue</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="setConfirm" /><i></i></span>
+            </label>
+            <label class="set-row">
+              <span class="set-text">
+                <strong>Keep window on top</strong>
+                <span>Stays visible over other windows</span>
+              </span>
+              <span class="switch"><input type="checkbox" id="setOnTop" /><i></i></span>
+            </label>
+          </section>
+
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Output files</h2>
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>File name</span></span>
+              <select id="setTemplate">
+                <option value="{name}">Same as source</option>
+                <option value="{name}-compressed">Source + "-compressed"</option>
+                <option value="{name}-{preset}">Source + preset</option>
+                <option value="{name}-crf{crf}">Source + CRF</option>
+                <option value="{name}-{date}">Source + date</option>
+                <option value="custom">Custom…</option>
+              </select>
+              <input id="setTemplateCustom" type="text" spellcheck="false" placeholder="{name}-{preset}" hidden />
+            </div>
+            <div class="set-field">
+              <span class="adv-label"><span>If the file already exists</span></span>
+              <div class="segmented" id="setOverwrite">
+                <button class="seg active" data-value="replace">Replace</button>
+                <button class="seg" data-value="keep">Keep both</button>
+              </div>
+            </div>
+            <p class="adv-note">
+              Tokens: {name} {preset} {crf} {res} {date}. The name is applied when compression
+              starts, so it also applies to files already in the queue.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------ info -->
+      <section class="view" id="viewInfo" hidden>
+        <div class="info-grid">
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Graphics</h2>
+              <button class="btn tiny" id="btnRescanGpu">Re-scan</button>
+            </div>
+            <div class="gpu-list" id="gpuList"></div>
+            <div class="info-note" id="gpuNote"></div>
+          </section>
+
+          <section class="pane">
+            <div class="pane-head">
+              <h2>System</h2>
+            </div>
+            <div class="kv" id="sysList"></div>
+          </section>
+
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Updates</h2>
+              <span class="section-hint" id="updateState">Not checked</span>
+            </div>
+            <div class="update-body">
+              <div class="update-row">
+                <div>
+                  <div class="update-version" id="updateVersion">v1.0.3</div>
+                  <div class="update-note" id="updateNote">
+                    Updates come from GitHub releases and are signed: every package is verified
+                    before it runs.
+                  </div>
+                </div>
+                <button class="btn tiny" id="btnCheckUpdate">Check now</button>
+              </div>
+              <div class="bar big" id="updateBarWrap" hidden><i id="updateBar"></i></div>
+              <button class="btn primary" id="btnInstallUpdate" hidden>Install update</button>
+              <p class="adv-note">
+                Published from Molinays/MoliCompressor. The app checks quietly at startup and never
+                installs anything without your click.
+              </p>
+            </div>
+          </section>
+
+          <section class="pane">
+            <div class="pane-head">
+              <h2>Dependencies</h2>
+              <button class="btn tiny" id="btnCheckDeps">Check again</button>
+            </div>
+            <div class="dep-list" id="depList"></div>
+            <div class="dep-progress" id="depProgress" hidden>
+              <div class="bar big indeterminate"><i id="depBar"></i></div>
+              <span id="depStage">Working…</span>
+            </div>
+            <p class="adv-note">
+              Missing components are installed into your user profile: nothing is written to system
+              folders and no administrator rights are required.
+            </p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <div class="modal" id="restoreModal" hidden>
+      <div class="modal-card">
+        <h3 id="restoreTitle">Restore the previous queue?</h3>
+        <p class="modal-text" id="restoreText"></p>
+        <ul class="modal-list" id="restoreList"></ul>
+        <div class="modal-actions">
+          <button class="btn ghost" id="btnRestoreDiscard">Discard</button>
+          <button class="btn" id="btnRestorePaused">Restore</button>
+          <button class="btn primary" id="btnRestoreResume">Restore &amp; start</button>
+        </div>
+        <p class="modal-note">You can change this in Settings → Session &amp; queue.</p>
+      </div>
+    </div>
+
+    <div class="modal" id="confirmModal" hidden>
+      <div class="modal-card">
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p class="modal-text" id="confirmText"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" id="btnConfirmCancel">Cancel</button>
+          <button class="btn primary" id="btnConfirmOk">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="console" id="console" hidden aria-label="Console">
+      <header class="console-head">
+        <span class="console-dot" aria-hidden="true"></span>
+        <strong>Console</strong>
+        <span class="console-hint" id="consoleHint">FFmpeg output · errors</span>
+        <span class="console-count" id="consoleCount"></span>
+        <button class="btn tiny" id="btnConsoleCopy">Copy</button>
+        <button class="btn tiny" id="btnConsoleClear">Clear</button>
+        <button class="btn tiny" id="btnConsoleClose">Close</button>
+      </header>
+      <div class="console-body" id="consoleBody"></div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -11,6 +11,10 @@ are scanned recursively; the queue keeps the relative path, so `Holiday/2024/cli
 
 Duplicates are skipped: adding the same file twice does not enqueue it again.
 
+While a big folder is being imported, the drop area shows an **import animation**: the number of files
+found first, then the media-info pass (`12 / 340`). Scanning and probing happen in the background, so
+the window keeps responding however many files you add.
+
 **Output** defaults to `Videos/MoliCompressor` and can be changed at any time; the `↗` button opens
 it in the file manager. Output files never overwrite their source: if the target path would be the
 input file, the name gets a `-compressed` suffix.
@@ -104,6 +108,16 @@ Queued / Running / Done / Error / Canceled.
 - **Clear** empties the queue (disabled while running).
 - **↗** opens the folder containing a completed output video and selects the compressed file.
 - Double-click a finished row to reveal the output file.
+
+### After a crash, a reboot or a power cut
+
+The queue is written to disk while it runs. If the machine dies in the middle of a file, the next
+start puts the finished files back as done, keeps the waiting ones queued and restarts the file that
+was encoding **from its first frame** — never from the middle — so a half-encoded video can never end
+up in your output folder. FFmpeg writes to a hidden temporary file (`.moli-part-…`) in the same
+folder as the output and it is renamed to the final name only when the encode is complete; a leftover
+temporary file is deleted at startup. After a normal exit the queue is restored paused: press
+**Compress** to continue.
 
 ### Predicted size
 

@@ -1,0 +1,30 @@
+{
+  "outputDir": "C:\\Users\\Moli\\Videos\\MoliCompressor",
+  "presetId": "max",
+  "cpuMode": "max",
+  "gpuMode": "force",
+  "custom": {
+    "container": "",
+    "videoEncoder": "hevc_nvenc",
+    "quality": 0,
+    "speed": "",
+    "resolution": "",
+    "fps": "30",
+    "audioCodec": "",
+    "audioBitrate": 0,
+    "audioChannels": "",
+    "audioTracks": "merge",
+    "audioSelection": "",
+    "audioSampleRate": 0,
+    "subtitles": "",
+    "metadata": "",
+    "faststart": "",
+    "deinterlace": "",
+    "denoise": "",
+    "keyint": 0,
+    "maxrate": 0,
+    "imageQuality": 0,
+    "imageMaxEdge": 0,
+    "params": ""
+  }
+}

@@ -1,0 +1,19 @@
+src-tauri/target/
+target/
+release/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+.tauri/
+# I binari FFmpeg (~157 MB) non stanno nel repo: li scarica la CI e l'app.
+resources/ffmpeg.exe
+resources/ffprobe.exe
+
+# Evidenze dei test locali (pesanti, rigenerabili)
+build/crashtest/
+build/restoretest/
+build/shots/
+build/updater-verify/target/
+.freebuff/

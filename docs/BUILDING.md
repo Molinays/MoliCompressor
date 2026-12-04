@@ -4,7 +4,8 @@ The frontend is plain HTML/CSS/JS bundled by Tauri; the backend is Rust. There i
 
 ## Requirements
 
-- **Rust** stable (Windows: the `x86_64-pc-windows-gnu` toolchain works, MSVC is not required).
+- **Rust** stable (`rust-toolchain.toml` pins plain `stable`, so the same checkout builds on Windows
+  and Linux; on Windows the GNU toolchain works, MSVC is not required).
 - **Node 20+** for the Tauri CLI (`npm install` in this folder).
 - **FFmpeg + FFprobe** in `resources/` — they are not in the repository (about 157 MB).
 
@@ -14,6 +15,14 @@ The frontend is plain HTML/CSS/JS bundled by Tauri; the backend is Rust. There i
 cd src-tauri
 cargo build            # debug
 cargo build --release  # release, LTO + opt-level=s
+```
+
+Without Visual Studio there is no MSVC linker: build with the GNU toolchain instead, which is what
+`start.bat` does automatically.
+
+```powershell
+$env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnu'
+npx @tauri-apps/cli build
 ```
 
 FFmpeg/FFprobe: download `ffmpeg-release-essentials.zip` from
@@ -29,26 +38,19 @@ cargo build --release
 
 Download a static FFmpeg build
 ([johnvansickle](https://johnvansickle.com/ffmpeg/) works) and place `ffmpeg` and `ffprobe` in
-`resources/`. The bundle definition in `src-tauri/tauri.conf.json` points at `ffmpeg.exe` /
-`ffprobe.exe`; for a Linux package replace that map with:
-
-```json
-"resources": {
-  "../resources/ffmpeg": "ffmpeg",
-  "../resources/ffprobe": "ffprobe"
-}
-```
-
-The release workflow does exactly this before building on Ubuntu.
+`resources/` (no `.exe` suffix). Nothing else to change: the Linux bundle lives in
+`src-tauri/tauri.linux.conf.json` and points at exactly those two files, while
+`src-tauri/tauri.windows.conf.json` keeps the Windows `.exe` names and the NSIS installer.
 
 ## Bundles
 
 ```bash
-# Windows: signed NSIS installer
-npx @tauri-apps/cli build --bundles nsis
+# the platform config picks the bundle: NSIS on Windows, AppImage on Linux
+npx @tauri-apps/cli build
 
-# Linux: AppImage (the format the updater can replace)
-npx @tauri-apps/cli build --bundles appimage
+# explicit formats when you need them
+npx @tauri-apps/cli build --bundles nsis     # Windows
+npx @tauri-apps/cli build --bundles appimage # Linux
 
 # development window
 npx @tauri-apps/cli dev
@@ -68,7 +70,7 @@ app without installing it.
 ```bash
 export TAURI_SIGNING_PRIVATE_KEY="$PWD/.tauri/molicompressor.key"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
-npx @tauri-apps/cli build --bundles nsis
+npx @tauri-apps/cli build
 ```
 
 This produces `*-setup.exe.sig` next to the installer. The matching public key is embedded in
@@ -79,16 +81,18 @@ copies will reject every future update.
 
 `.github/workflows/release.yml` runs on every `v*` tag:
 
-1. **build** (matrix: `windows-latest` → NSIS, `ubuntu-22.04` → AppImage) downloads FFmpeg, patches
-   the Linux resource names, builds, signs and uploads the bundles to the release.
-2. **manifest** runs once, downloads the `.sig` files and writes a single `latest.json` with both
-   `windows-x86_64` and `linux-x86_64` entries. One writer avoids the race where the last matrix job
-   overwrites the other platform's entry.
+1. **build** (matrix: `windows-latest` → NSIS, `ubuntu-22.04` → AppImage) downloads FFmpeg into
+   `resources/`, builds with the matching platform config, signs and uploads the bundles to the
+   release.
+2. **manifest** runs once (even if the Linux bundle failed), downloads the `.sig` files and writes a
+   single `latest.json` with the `windows-x86_64` entry and, when the AppImage was built, the
+   `linux-x86_64` one. One writer avoids the race where the last matrix job overwrites the other
+   platform's entry, and a missing Linux bundle never leaves installed apps without an update.
 
 `scripts/latest-json.cjs` can be run locally against a folder of signatures:
 
 ```bash
-node scripts/latest-json.cjs --version 1.0.2 --tag v1.0.2 --repo Molinays/MoliCompressor --sigs sigs
+node scripts/latest-json.cjs --version 1.0.3 --tag v1.0.3 --repo Molinays/MoliCompressor --sigs sigs
 ```
 
 ## Site
@@ -121,6 +125,7 @@ chrome --headless=new --window-size=1240,880 \
 ```
 src-tauri/src/engine.rs    FFmpeg argument building, probing, hardware detection, CLI
 src-tauri/src/queue.rs     queue worker, add/start/cancel
+src-tauri/src/session.rs   queue persistence and crash recovery
 src-tauri/src/presets.rs   presets and user overrides
 src-tauri/src/deps.rs      system info, dependency check, FFmpeg installer
 src-tauri/src/state.rs     shared state, log buffer, snapshots

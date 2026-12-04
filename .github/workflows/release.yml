@@ -1,0 +1,189 @@
+name: Release
+
+# Un tag v* produce: installer NSIS (Windows), AppImage (Linux) e un unico
+# latest.json firmato, l'endpoint che l'app interroga per aggiornarsi.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+          - os: ubuntu-22.04
+            bundles: appimage
+
+    runs-on: ${{ matrix.os }}
+    # Un AppImage che non compila non deve impedire la pubblicazione del
+    # manifest: senza latest.json nessuna installazione può aggiornarsi, mentre
+    # un bundle Linux mancante colpisce solo chi usa Linux.
+    continue-on-error: ${{ matrix.os == 'ubuntu-22.04' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      # Gli eseguibili FFmpeg (~157 MB) non stanno nel repo: si scaricano qui
+      # prima del bundle, che li impacchetta accanto all'app.
+      - name: Fetch FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force resources | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
+          Invoke-WebRequest 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $zip
+          $dest = Join-Path $env:RUNNER_TEMP 'ffmpeg'
+          Expand-Archive $zip -DestinationPath $dest -Force
+          $root = Get-ChildItem $dest -Directory | Select-Object -First 1
+          Copy-Item (Join-Path $root.FullName 'bin\ffmpeg.exe') resources\ffmpeg.exe -Force
+          Copy-Item (Join-Path $root.FullName 'bin\ffprobe.exe') resources\ffprobe.exe -Force
+
+      - name: Fetch FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p resources
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+          tar -xJf /tmp/ffmpeg.tar.xz -C /tmp
+          cp /tmp/ffmpeg-*-amd64-static/ffmpeg resources/ffmpeg
+          cp /tmp/ffmpeg-*-amd64-static/ffprobe resources/ffprobe
+          chmod +x resources/ffmpeg resources/ffprobe
+
+      # Windows e Linux hanno i propri bundle in tauri.windows.conf.json e
+      # tauri.linux.conf.json: la CI non deve più riscrivere la configurazione.
+      - run: npm install
+
+      # uploadUpdaterJson: false → latest.json lo scrive solo il job manifest,
+      # altrimenti l'ultimo job sovrascriverebbe le piattaforme degli altri.
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'MoliCompressor v__VERSION__'
+          releaseBody: |
+            Windows installer + single-file portable app, Linux AppImage.
+
+            Updates are signed and verified by the app (Info → Updates).
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: false
+          args: --bundles ${{ matrix.bundles }}
+
+      - name: Upload Windows portable executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $portable = Join-Path $env:RUNNER_TEMP "MoliCompressor_$version"
+          New-Item -ItemType Directory -Force $portable | Out-Null
+          Copy-Item src-tauri/target/release/molicompressor.exe (Join-Path $portable 'MoliCompressor.exe')
+          Copy-Item resources/ffmpeg.exe (Join-Path $portable 'ffmpeg.exe')
+          Copy-Item resources/ffprobe.exe (Join-Path $portable 'ffprobe.exe')
+          $portableExe = Join-Path $env:RUNNER_TEMP "MoliCompressor_${version}_portable.exe"
+          $sed = Join-Path $env:RUNNER_TEMP 'portable.sed'
+          $content = @(
+            '[Version]'
+            'Class=IEXPRESS'
+            'SEDVersion=3'
+            '[Options]'
+            'PackagePurpose=InstallApp'
+            'ShowInstallProgramWindow=1'
+            'HideExtractAnimation=1'
+            'UseLongFileName=1'
+            'InsideCompressed=1'
+            'CAB_FixedSize=0'
+            'CAB_ResvCodeSigning=0'
+            'RebootMode=N'
+            'InstallPrompt=%InstallPrompt%'
+            'DisplayLicense=%DisplayLicense%'
+            'FinishMessage=%FinishMessage%'
+            'TargetName=%TargetName%'
+            'FriendlyName=%FriendlyName%'
+            'AppLaunched=%AppLaunched%'
+            'PostInstallCmd=%PostInstallCmd%'
+            'AdminQuietInstCmd=%AdminQuietInstCmd%'
+            'UserQuietInstCmd=%UserQuietInstCmd%'
+            'SourceFiles=SourceFiles'
+            '[Strings]'
+            'InstallPrompt='
+            'DisplayLicense='
+            'FinishMessage='
+            "TargetName=$portableExe"
+            "FriendlyName=MoliCompressor $version Portable"
+            'AppLaunched=MoliCompressor.exe'
+            'PostInstallCmd=<None>'
+            'AdminQuietInstCmd='
+            'UserQuietInstCmd='
+            'FILE0="MoliCompressor.exe"'
+            'FILE1="ffmpeg.exe"'
+            'FILE2="ffprobe.exe"'
+            '[SourceFiles]'
+            "SourceFiles0=$portable"
+            '[SourceFiles0]'
+            '%FILE0%='
+            '%FILE1%='
+            '%FILE2%='
+          )
+          [System.IO.File]::WriteAllLines($sed, $content, [System.Text.UTF8Encoding]::new($false))
+          & "$env:WINDIR\System32\iexpress.exe" /N /Q $sed
+          if (-not (Test-Path -LiteralPath $portableExe)) { throw 'Portable executable was not created.' }
+          gh release upload "${{ github.ref_name }}" $portableExe --clobber
+
+  manifest:
+    needs: build
+    # Gira anche se il job Linux è fallito: il manifest Windows resta valido.
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          echo "version=$(node -p "require('./src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Download signatures
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p sigs
+          gh release download "v${{ steps.version.outputs.version }}" --pattern '*.sig' --dir sigs
+
+      - name: Assemble latest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          node scripts/latest-json.cjs --version "$VERSION" --tag "$TAG" --repo "$REPO" --sigs sigs > latest.json
+          cat latest.json
+          node -e "JSON.parse(require('fs').readFileSync('latest.json', 'utf8')); console.log('latest.json is valid')"
+          gh release upload "$TAG" latest.json --clobber
