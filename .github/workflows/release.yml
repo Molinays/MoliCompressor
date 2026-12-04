@@ -151,7 +151,16 @@ jobs:
           )
           [System.IO.File]::WriteAllLines($sed, $content, [System.Text.UTF8Encoding]::new($false))
           & "$env:WINDIR\System32\iexpress.exe" /N /Q $sed
+          # IExpress torna subito e compila l'exe in background: senza questa
+          # attesa il controllo qui sotto fallisce sempre.
+          $deadline = (Get-Date).AddSeconds(300)
+          while (-not (Test-Path -LiteralPath $portableExe) -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+          }
           if (-not (Test-Path -LiteralPath $portableExe)) { throw 'Portable executable was not created.' }
+          while ((Get-Item -LiteralPath $portableExe).Length -eq 0 -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+          }
           gh release upload "${{ github.ref_name }}" $portableExe --clobber
 
   manifest:
