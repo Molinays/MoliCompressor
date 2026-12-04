@@ -1,6 +1,6 @@
 [package]
 name = "molicompressor"
-version = "1.0.3"
+version = "1.0.4"
 description = "Compressore batch per video e foto"
 authors = ["Molinays"]
 license-file = "../LICENSE"

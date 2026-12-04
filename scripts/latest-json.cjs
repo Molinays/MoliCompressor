@@ -24,7 +24,7 @@ const sigs = arg('sigs', 'sigs');
 const notes = arg('notes', `MoliCompressor ${version}`);
 
 if (!version || !repo) {
-  console.error('usage: latest-json.cjs --version 1.0.3 --repo owner/name [--tag v1.0.3] [--sigs dir]');
+  console.error('usage: latest-json.cjs --version 1.0.4 --repo owner/name [--tag v1.0.4] [--sigs dir]');
   process.exit(2);
 }
 

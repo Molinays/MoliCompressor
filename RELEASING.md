@@ -29,8 +29,8 @@ means every installed copy has to be updated by hand once.
 2. Commit, then tag and push:
 
    ```bash
-   git tag v1.0.3
-   git push origin v1.0.3
+   git tag v1.0.4
+   git push origin v1.0.4
    ```
 
 3. The `Release` workflow:
@@ -47,7 +47,7 @@ means every installed copy has to be updated by hand once.
    update.
 
 The app sets `requireSignedVersion`, so the version in the manifest must be the one recorded in the
-signature's trusted comment (`version:1.0.3`). Builds made with `@tauri-apps/cli` 2.12 or newer (the
+signature's trusted comment (`version:1.0.4`). Builds made with `@tauri-apps/cli` 2.12 or newer (the
 project pins `^2`) record it automatically; do not replace `latest.json` with a hand-written one.
 
 ## Verifying a release

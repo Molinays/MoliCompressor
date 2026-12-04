@@ -1,8 +1,8 @@
-# Ricostruisce il portable 1.0.3 (app + FFmpeg + FFprobe in un solo .exe).
+# Ricostruisce il portable 1.0.4 (app + FFmpeg + FFprobe in un solo .exe).
 $ErrorActionPreference = 'Stop'
 
 $root = 'C:\Users\Moli\Desktop\MoliCompressor'
-$version = '1.0.3'
+$version = '1.0.4'
 $work = Join-Path $root 'build\portable'
 $pkg = Join-Path $work 'app'
 $target = Join-Path $root "dist\MoliCompressor_${version}_portable.exe"

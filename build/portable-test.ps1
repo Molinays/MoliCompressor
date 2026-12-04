@@ -1,7 +1,7 @@
-# Apre il portable 1.0.3 come farebbe l'utente e verifica che l'app parta.
+# Apre il portable 1.0.4 come farebbe l'utente e verifica che l'app parta.
 $ErrorActionPreference = 'Stop'
 $root = 'C:\Users\Moli\Desktop\MoliCompressor'
-$target = Join-Path $root 'dist\MoliCompressor_1.0.3_portable.exe'
+$target = Join-Path $root 'dist\MoliCompressor_1.0.4_portable.exe'
 $built = Join-Path $root 'src-tauri\target\release\molicompressor.exe'
 
 $before = @(Get-Process -Name MoliCompressor -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)

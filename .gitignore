@@ -18,3 +18,4 @@ build/shots/
 build/updater-verify/target/
 .freebuff/
 build/portable/
+build/updater-e2e/

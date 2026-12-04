@@ -92,7 +92,7 @@ copies will reject every future update.
 `scripts/latest-json.cjs` can be run locally against a folder of signatures:
 
 ```bash
-node scripts/latest-json.cjs --version 1.0.3 --tag v1.0.3 --repo Molinays/MoliCompressor --sigs sigs
+node scripts/latest-json.cjs --version 1.0.4 --tag v1.0.4 --repo Molinays/MoliCompressor --sigs sigs
 ```
 
 ## Site

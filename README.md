@@ -6,7 +6,7 @@ does the encoding whenever the machine has one.
 
 ![MoliCompressor — Compress tab](docs/images/compress.png)
 
-Current version: **1.0.3**.
+Current version: **1.0.4**.
 
 > MoliCompressor is **proprietary software**. The source is published for transparency; it is not
 > open source. See [LICENSE](LICENSE).
@@ -93,9 +93,9 @@ Everything is an override on top of the preset, applied to the whole queue at st
 
 ## Install
 
-**Windows** — download `MoliCompressor_1.0.3_x64-setup.exe` from
+**Windows** — download `MoliCompressor_1.0.4_x64-setup.exe` from
 [Releases](https://github.com/Molinays/MoliCompressor/releases) (per-user install, no admin rights),
-or run the single-file `MoliCompressor_1.0.3_portable.exe`. It carries FFmpeg and FFprobe and
+or run the single-file `MoliCompressor_1.0.4_portable.exe`. It carries FFmpeg and FFprobe and
 starts without installing the app.
 
 **Linux** — download the `.AppImage`, `chmod +x` it and run. FFmpeg is bundled. The AppImage is also
