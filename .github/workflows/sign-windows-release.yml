@@ -1,0 +1,62 @@
+name: Sign Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version whose draft already contains the Windows installer
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sign installer and publish updater manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version: $VERSION" >&2
+            exit 1
+          fi
+
+          tag="v$VERSION"
+          draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.draft')"
+          if [[ "$draft" != "true" ]]; then
+            echo "Expected $tag to be a draft release." >&2
+            exit 1
+          fi
+
+          asset="MoliCompressor_${VERSION}_x64-setup.exe"
+          mkdir -p release sigs
+          gh release download "$tag" --pattern "$asset" --dir release
+          installer="release/$asset"
+          test -s "$installer"
+
+          npx --yes @tauri-apps/cli@2.12.6 signer sign \
+            --app-version "$VERSION" "$installer"
+          test -s "$installer.sig"
+          cp "$installer.sig" sigs/
+
+          node scripts/latest-json.cjs \
+            --version "$VERSION" \
+            --tag "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --sigs sigs > release/latest.json
+
+          gh release upload "$tag" "$installer.sig" release/latest.json --clobber
+          gh release edit "$tag" --draft=false

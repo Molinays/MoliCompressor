@@ -4,12 +4,12 @@
 file is encoded one at a time with a real progress bar, an ETA and a predicted final size. The GPU
 does the encoding whenever the machine has one.
 
-![MoliCompressor — Compress tab](docs/images/compress.png)
+![MoliCompressor — Compress tab](site/assets/compress.png)
 
-Current version: **1.0.8**.
+Current version: **1.0.9**.
 
-> MoliCompressor is **proprietary software**. The source is published for transparency; it is not
-> open source. See [LICENSE](LICENSE).
+> MoliCompressor is **proprietary software**; it is not open source. See [LICENSE](LICENSE).
+> Screenshot files are kept in `site/assets/` so they render in this README on GitHub.
 
 ## What it does
 
@@ -39,7 +39,7 @@ Current version: **1.0.8**.
 
 ## Queue
 
-![Queue with ETA, predicted size, open-folder button and per-file cancel](docs/images/queue.png)
+![Queue with ETA, predicted size, open-folder button and per-file cancel](site/assets/queue.png)
 
 Every row shows before → predicted size, live percentage, remaining time and status. The × cancels
 that single file and the queue moves on; **Cancel all** stops after killing the current encode. The
@@ -47,14 +47,14 @@ that single file and the queue moves on; **Cancel all** stops after killing the 
 
 ## Console
 
-![FFmpeg console](docs/images/console.png)
+![FFmpeg console](site/assets/console.png)
 
 The command line is logged in full, together with FFmpeg warnings and errors, so a failure can be
 diagnosed without opening a terminal. `Copy` puts the whole session on the clipboard.
 
 ## Info & updates
 
-![Info tab](docs/images/info.png)
+![Info tab](site/assets/info.png)
 
 GPU, driver, VRAM, CPU, RAM, FFmpeg version and paths; the dependency check can install FFmpeg into
 your user profile (Windows) without administrator rights. The **Updates** card is the same updater
@@ -93,9 +93,9 @@ Everything is an override on top of the preset, applied to the whole queue at st
 
 ## Install
 
-**Windows** — download `MoliCompressor_1.0.8_x64-setup.exe` from
+**Windows** — download `MoliCompressor_1.0.9_x64-setup.exe` from
 [Releases](https://github.com/Molinays/MoliCompressor/releases) (per-user install, no admin rights),
-or run the single-file `MoliCompressor_1.0.8_portable.exe`. It carries FFmpeg and FFprobe and
+or run the single-file `MoliCompressor_1.0.9_portable.exe`. It carries FFmpeg and FFprobe and
 starts without installing the app.
 
 **Linux** — download the `.AppImage`, `chmod +x` it and run. FFmpeg is bundled. The AppImage is also
