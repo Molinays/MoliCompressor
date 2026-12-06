@@ -98,9 +98,9 @@ Everything is an override on top of the preset, applied to the whole queue at st
 or run the single-file `MoliCompressor_1.0.9_portable.exe`. It carries FFmpeg and FFprobe and
 starts without installing the app.
 
-**Linux** — download the `.AppImage`, `chmod +x` it and run. FFmpeg is bundled. The AppImage is also
-the package the updater can replace in place; a distro package would have to be updated by the
-distro.
+**Linux** — the latest available `.AppImage` is still version 1.0.8; download it from the
+[v1.0.8 release](https://github.com/Molinays/MoliCompressor/releases/tag/v1.0.8), `chmod +x` it and
+run. Version 1.0.9 is a Windows-only release.
 
 ## Updates
 
