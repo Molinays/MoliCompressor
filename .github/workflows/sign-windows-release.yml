@@ -35,7 +35,7 @@ jobs:
           fi
 
           tag="v$VERSION"
-          draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.draft')"
+          draft="$(gh release view "$tag" --json isDraft --jq '.isDraft')"
           if [[ "$draft" != "true" ]]; then
             echo "Expected $tag to be a draft release." >&2
             exit 1
