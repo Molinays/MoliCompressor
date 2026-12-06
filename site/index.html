@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MoliCompressor — Compress without mercy</title>
+    <meta
+      name="description"
+      content="Batch video and photo compressor for Windows and Linux. GPU-forced encoding, 11 tuned presets, audio track surgery, signed self-updates."
+    />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- boot -->
+    <div class="boot" id="boot">
+      <div class="boot-inner">
+        <img src="assets/icon.png" alt="" width="56" height="56" />
+        <div class="boot-title">MOLI<span>COMPRESSOR</span></div>
+        <div class="boot-bar"><i id="bootBar"></i></div>
+        <div class="boot-log mono" id="bootLog">initializing codec stack</div>
+        <div class="boot-corner tl"></div>
+        <div class="boot-corner tr"></div>
+        <div class="boot-corner bl"></div>
+        <div class="boot-corner br"></div>
+      </div>
+    </div>
+
+    <!-- background -->
+    <canvas id="shader" aria-hidden="true"></canvas>
+    <div class="aurora" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+    </div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="cursor" id="cursor" aria-hidden="true"><b></b><i></i></div>
+    <div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+
+    <!-- nav -->
+    <header class="nav" id="nav">
+      <a class="brand" href="#top">
+        <img src="assets/icon.png" alt="" width="32" height="32" />
+        <span class="brand-word">MOLI<b>COMPRESSOR</b></span>
+      </a>
+      <span class="nav-status mono"><i class="dot"></i> GPU LINK</span>
+      <nav class="nav-links mono">
+        <a href="#pipeline">01 / PIPELINE</a>
+        <a href="#presets">02 / PRESETS</a>
+        <a href="#power">03 / CONTROL</a>
+        <a href="#shots">04 / INSIDE</a>
+      </nav>
+      <a class="btn btn-primary btn-sm magnetic" href="#download">DOWNLOAD</a>
+    </header>
+
+    <!-- sector rail -->
+    <aside class="rail" aria-hidden="true">
+      <span class="rail-tag mono">SECTOR</span>
+      <a href="#pipeline" data-rail="pipeline">01</a>
+      <a href="#presets" data-rail="presets">02</a>
+      <a href="#power" data-rail="power">03</a>
+      <a href="#shots" data-rail="shots">04</a>
+      <a href="#download" data-rail="download">05</a>
+      <span class="rail-line"></span>
+      <span class="rail-tag mono">v1.0.8</span>
+    </aside>
+
+    <main>
+      <!-- ------------------------------------------------------------ hero -->
+      <section class="hero" id="top">
+        <div class="hero-bgword" aria-hidden="true">−80%</div>
+
+        <div class="hero-copy">
+          <div class="kicker-line mono reveal">
+            <span>BUILD 1.0.8</span><i>//</i><span>WIN · LINUX</span><i>//</i
+            ><span class="live">GPU FORCED</span>
+          </div>
+
+          <h1>
+            <span class="line solid reveal">COMPRESS</span>
+            <span class="line outline reveal">WITHOUT</span>
+            <span class="line electric glitch reveal" data-text="MERCY.">MERCY.</span>
+          </h1>
+
+          <p class="lede reveal">
+            Drop a folder. The GPU takes it from there. Eleven tuned presets, audio track surgery,
+            real ETAs and a predicted final size — then the app updates itself, signed.
+          </p>
+
+          <div class="hero-actions reveal">
+            <a
+              class="btn btn-primary magnetic"
+              href="https://github.com/Molinays/MoliCompressor/releases/latest"
+              >DOWNLOAD FOR WINDOWS</a
+            >
+            <a class="btn btn-ghost magnetic" href="#presets">SEE THE PRESETS</a>
+          </div>
+
+          <div class="telemetry reveal">
+            <div class="tel">
+              <span class="tel-label mono">GPU UTIL</span>
+              <b class="mono" id="telGpu">96%</b>
+              <i class="tel-bar"><em id="telGpuBar"></em></i>
+            </div>
+            <div class="tel">
+              <span class="tel-label mono">VRAM</span>
+              <b class="mono" id="telVram">4.2 GB</b>
+              <i class="tel-bar"><em id="telVramBar"></em></i>
+            </div>
+            <div class="tel">
+              <span class="tel-label mono">ENCODE</span>
+              <b class="mono" id="telSpeed">3.4×</b>
+              <i class="tel-bar"><em id="telSpeedBar"></em></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage3d reveal">
+          <div class="scene" id="scene">
+            <div class="core">
+              <div class="cube">
+                <div class="face front"><span>4K</span><em>3840×2160</em></div>
+                <div class="face back"><span>HEVC</span><em>main10</em></div>
+                <div class="face right"><span>CRF</span><em>28</em></div>
+                <div class="face left"><span>NVENC</span><em>p7</em></div>
+                <div class="face top"><span>GPU</span><em>full</em></div>
+                <div class="face bottom"><span>−80%</span><em>3.8 GB</em></div>
+              </div>
+            </div>
+            <div class="shockwave"></div>
+            <div class="shockwave s2"></div>
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="orbit"><i></i><i></i><i></i><i></i></div>
+            <div class="scene-glow"></div>
+            <div class="arc a1" aria-hidden="true">
+              <svg viewBox="0 0 200 200"><path d="M20 120 L70 96 L52 60 L120 40" /></svg>
+            </div>
+            <div class="arc a2" aria-hidden="true">
+              <svg viewBox="0 0 200 200"><path d="M180 90 L140 120 L160 152 L104 170" /></svg>
+            </div>
+          </div>
+
+          <div class="hud-tag t1 mono"><i></i> hevc_nvenc · online</div>
+          <div class="hud-tag t2 mono">crf 28 · fullres</div>
+          <div class="hud-tag t3 mono">queue 06 · 3h 41m</div>
+
+          <div class="scene-caption mono">
+            <span>COMPRESSION CYCLE</span>
+            <span class="pulse-text" id="cycleState">ENCODING 42%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- ticker -->
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>HEVC</span><i>◆</i><span>NVENC</span><i>◆</i><span>CRF 28</span><i>◆</i
+          ><span>QSV</span><i>◆</i><span>AV1</span><i>◆</i><span>AMF</span><i>◆</i
+          ><span>MKV</span><i>◆</i><span>OPUS</span><i>◆</i><span>10-BIT</span><i>◆</i
+          ><span>MERGE AUDIO</span><i>◆</i>
+          <span>HEVC</span><i>◆</i><span>NVENC</span><i>◆</i><span>CRF 28</span><i>◆</i
+          ><span>QSV</span><i>◆</i><span>AV1</span><i>◆</i><span>AMF</span><i>◆</i
+          ><span>MKV</span><i>◆</i><span>OPUS</span><i>◆</i><span>10-BIT</span><i>◆</i
+          ><span>MERGE AUDIO</span><i>◆</i>
+        </div>
+      </div>
+
+      <!-- -------------------------------------------------------- pipeline -->
+      <section class="section" id="pipeline">
+        <header class="section-head reveal">
+          <div class="sec-top mono"><span>01</span><i>//</i><span>PIPELINE</span></div>
+          <h2>PROBE. <em>DECIDE.</em> ENCODE.</h2>
+          <p>No re-encoding loops, no guessing: every file is inspected before a single bit moves.</p>
+        </header>
+
+        <div class="pipeline">
+          <article class="card glass reveal tilt">
+            <span class="serial mono">01</span>
+            <div class="card-glow"></div>
+            <h3>PROBE</h3>
+            <p>
+              FFprobe reads resolution, fps, duration, audio tracks and subtitles — outside the queue
+              lock, so importing a hundred files never freezes the UI.
+            </p>
+            <div class="chips"><span>FFPROBE</span><span>TRACKS</span><span>HDR</span></div>
+          </article>
+
+          <div class="connector" aria-hidden="true">
+            <svg viewBox="0 0 90 40" preserveAspectRatio="none">
+              <path d="M0 20 H90" />
+              <circle cx="45" cy="20" r="2.5" />
+            </svg>
+          </div>
+
+          <article class="card glass reveal tilt">
+            <span class="serial mono">02</span>
+            <div class="card-glow"></div>
+            <h3>DECIDE</h3>
+            <p>
+              Preset plus your overrides become one exact FFmpeg command: hardware encoder of the
+              same family, CRF curve, audio selection, containers, filters.
+            </p>
+            <div class="chips"><span>PRESET</span><span>OVERRIDES</span><span>PREDICT</span></div>
+          </article>
+
+          <div class="connector" aria-hidden="true">
+            <svg viewBox="0 0 90 40" preserveAspectRatio="none">
+              <path d="M0 20 H90" />
+              <circle cx="45" cy="20" r="2.5" />
+            </svg>
+          </div>
+
+          <article class="card glass reveal tilt">
+            <span class="serial mono">03</span>
+            <div class="card-glow"></div>
+            <h3>ENCODE</h3>
+            <p>
+              One file at a time, GPU decode, NVENC or x265, progress on a pipe, live ETA. A failing
+              GPU decode is retried in software instead of failing the file.
+            </p>
+            <div class="chips"><span>NVENC</span><span>X265</span><span>FALLBACK</span></div>
+          </article>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+
+      <!-- --------------------------------------------------------- presets -->
+      <section class="section" id="presets">
+        <header class="section-head reveal">
+          <div class="sec-top mono"><span>02</span><i>//</i><span>PRESETS</span></div>
+          <h2>ELEVEN PRESETS. <em>ZERO GUESSWORK.</em></h2>
+          <p>Each one is a full recipe — codec, CRF, resolution, audio, container. Override anything.</p>
+        </header>
+
+        <div class="presets">
+          <article class="preset reveal tilt" data-num="01">
+            <header><h3>MAX COMPRESSION</h3><span class="badge">HEVC · CRF 28</span></header>
+            <p>Up to −80%. 1080p, psychovisual x265 tuning, stereo 128k.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>1080p</span><span>AAC 128</span></div>
+            <div class="preset-bar"><i style="--w: 80%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="02">
+            <header><h3>EXTREME</h3><span class="badge">HEVC · CRF 32</span></header>
+            <p>Upload archives: 900p at 30 fps, 96k audio.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>900p</span><span>AAC 96</span></div>
+            <div class="preset-bar"><i style="--w: 88%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="03">
+            <header><h3>TINY 480P</h3><span class="badge">HEVC · CRF 30</span></header>
+            <p>Previews and long archives, mono 64k.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>480p</span><span>AAC 64</span></div>
+            <div class="preset-bar"><i style="--w: 92%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="04">
+            <header><h3>WEB 720P</h3><span class="badge">HEVC · CRF 26</span></header>
+            <p>Sharp in a browser, 96k stereo.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>720p</span><span>AAC 96</span></div>
+            <div class="preset-bar"><i style="--w: 72%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="05">
+            <header><h3>BALANCED</h3><span class="badge">HEVC · CRF 24</span></header>
+            <p>Roughly halved, near-original, all audio tracks.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>SRC</span><span>ALL</span></div>
+            <div class="preset-bar"><i style="--w: 50%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="06">
+            <header><h3>HIGH QUALITY</h3><span class="badge">HEVC · CRF 20</span></header>
+            <p>Near-transparent MKV, every track, subtitles kept.</p>
+            <div class="preset-meta mono"><span>MKV</span><span>SRC</span><span>ALL+SUB</span></div>
+            <div class="preset-bar"><i style="--w: 30%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="07">
+            <header><h3>MASTER 4K</h3><span class="badge">HEVC · CRF 16</span></header>
+            <p>Archive master, full resolution, MKV.</p>
+            <div class="preset-meta mono"><span>MKV</span><span>4K</span><span>AAC 256</span></div>
+            <div class="preset-bar"><i style="--w: 16%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="08">
+            <header><h3>SOCIAL 1080P</h3><span class="badge">H.264 · CRF 23</span></header>
+            <p>Plays everywhere: WhatsApp, Instagram, TVs.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>1080p</span><span>AAC 128</span></div>
+            <div class="preset-bar"><i style="--w: 46%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="09">
+            <header><h3>CHAT &amp; DISCORD</h3><span class="badge">H.264 · CRF 28</span></header>
+            <p>720p30, mono, tiny enough to drop in a chat.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>720p</span><span>MONO</span></div>
+            <div class="preset-bar"><i style="--w: 84%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="10">
+            <header><h3>GAMING 60</h3><span class="badge">HEVC · CRF 25</span></header>
+            <p>High motion, 1080p60, smooth without bloat.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>1080p60</span><span>AAC 160</span></div>
+            <div class="preset-bar"><i style="--w: 58%"></i></div>
+          </article>
+          <article class="preset reveal tilt" data-num="11">
+            <header><h3>FAST GPU</h3><span class="badge">NVENC · CQ 26</span></header>
+            <p>Seconds per minute of video. Larger files, instant.</p>
+            <div class="preset-meta mono"><span>MP4</span><span>1080p</span><span>NVENC</span></div>
+            <div class="preset-bar"><i style="--w: 64%"></i></div>
+          </article>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+
+      <!-- ----------------------------------------------------------- power -->
+      <section class="section" id="power">
+        <header class="section-head reveal">
+          <div class="sec-top mono"><span>03</span><i>//</i><span>CONTROL</span></div>
+          <h2>NOT A <em>BLACK BOX.</em></h2>
+          <p>Every track, every subtitle, every kbps. And when something breaks, the console says why.</p>
+        </header>
+
+        <div class="power-grid">
+          <article class="console-card reveal">
+            <div class="console-head mono">
+              <i class="dot"></i><i class="dot"></i><i class="dot"></i>
+              <span>CONSOLE // FFMPEG</span>
+              <span class="console-count" id="consoleCount">LIVE</span>
+            </div>
+            <pre id="consoleBody" class="console-body"></pre>
+            <div class="console-foot mono"><span>STDERR · STDOUT</span><span id="consoleCursor">▌</span></div>
+          </article>
+
+          <div class="power-side">
+            <article class="card glass reveal tilt">
+              <span class="serial mono">A</span>
+              <h3>AUDIO SURGERY</h3>
+              <p>Primary track, every track, all mixed into one, or exactly the ones you list.</p>
+              <div class="eq" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="chips"><span>MERGE</span><span>1,3</span><span>COPY</span><span>OPUS</span></div>
+            </article>
+
+            <article class="card glass reveal tilt">
+              <span class="serial mono">B</span>
+              <h3>PREDICTED SIZE</h3>
+              <p>Before you encode. Drag the handle: this is the same model the queue uses.</p>
+              <div class="size-compare">
+                <div class="size-row"><span>BEFORE</span><b id="beforeSize">18.70 GB</b></div>
+                <div class="size-bar"><i id="beforeBar"></i></div>
+                <div class="size-row"><span>AFTER</span><b id="afterSize">3.74 GB</b></div>
+                <div class="size-bar after"><i id="afterBar"></i></div>
+                <input id="sizeSlider" type="range" min="0" max="100" value="80" aria-label="Compression amount" />
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true"><span></span><i></i><span></span></div>
+
+      <!-- ----------------------------------------------------------- shots -->
+      <section class="section" id="shots">
+        <header class="section-head reveal">
+          <div class="sec-top mono"><span>04</span><i>//</i><span>INSIDE</span></div>
+          <h2>LOOK AT IT <em>DOING THE WORK.</em></h2>
+          <p>Real screenshots, no mockups.</p>
+        </header>
+
+        <div class="shots">
+          <figure class="shot glass reveal tilt">
+            <span class="serial mono">01</span>
+            <img src="assets/compress.png" alt="MoliCompressor compress tab" loading="lazy" />
+            <figcaption><b>COMPRESS</b><span class="mono">presets · advanced overrides</span></figcaption>
+          </figure>
+          <figure class="shot glass reveal tilt">
+            <span class="serial mono">02</span>
+            <img src="assets/queue.png" alt="Queue with progress and ETA" loading="lazy" />
+            <figcaption><b>QUEUE</b><span class="mono">ETA · predicted size · cancel</span></figcaption>
+          </figure>
+          <figure class="shot glass reveal tilt">
+            <span class="serial mono">03</span>
+            <img src="assets/info.png" alt="System information tab" loading="lazy" />
+            <figcaption><b>INFO</b><span class="mono">GPU · encoders · updates</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------- download -->
+      <section class="section download" id="download">
+        <div class="download-card glass reveal">
+          <div class="download-copy">
+            <div class="sec-top mono"><span>05</span><i>//</i><span>INSTALL</span></div>
+            <h2>TAKE THE GPU <em>FOR A RIDE.</em></h2>
+            <p>
+              Per-user installer, no admin rights. FFmpeg bundled. Signed updates, portable mode, and
+              a CLI for your scripts.
+            </p>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary magnetic"
+                href="https://github.com/Molinays/MoliCompressor/releases/latest"
+                >WINDOWS · SETUP.EXE</a
+              >
+              <a
+                class="btn btn-ghost magnetic"
+                href="https://github.com/Molinays/MoliCompressor/releases/latest"
+                >LINUX · APPIMAGE</a
+              >
+            </div>
+            <p class="fineprint mono">SIGNED · MINISIGN · PROPRIETARY — FREE TO USE</p>
+          </div>
+          <div class="download-art" aria-hidden="true">
+            <div class="disc">
+              <div class="disc-ring"></div>
+              <div class="disc-ring r2"></div>
+              <img src="assets/icon.png" alt="" />
+            </div>
+            <div class="disc-hud mono">BUILD 1.0.8</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-word" aria-hidden="true">MOLICOMPRESSOR</div>
+      <div class="footer-meta mono">
+        <span>© 2026 MOLINAYS</span>
+        <span>PROPRIETARY · SOURCE PUBLISHED FOR TRANSPARENCY</span>
+        <a href="https://github.com/Molinays/MoliCompressor">GITHUB</a>
+      </div>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>

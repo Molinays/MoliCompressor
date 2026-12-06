@@ -1,0 +1,29 @@
+MoliCompressor — Proprietary Software License
+Copyright © 2026 Molinays. All rights reserved.
+
+This software, its source code and its assets are proprietary. The source is
+published on GitHub for transparency and reference only; publishing it does not
+make it open source.
+
+You may:
+  · install and use the compiled application, free of charge, for personal or
+    commercial work;
+  · link to the official repository and release downloads.
+
+You may not:
+  · copy, modify, merge, publish, distribute, sublicense or sell the source
+    code or the application, in whole or in part;
+  · reuse any part of the code, UI, presets or assets in another product;
+  · remove or alter copyright notices.
+
+Third-party components keep their own licenses:
+  · FFmpeg / FFprobe — LGPL/GPL (see https://ffmpeg.org/legal.html); the app
+    calls them as separate executables.
+  · Tauri, Rust crates and the system WebView — under their respective licenses.
+
+The software is provided "as is", without warranty of any kind. In no event
+shall the author be liable for any claim, damage or loss arising from its use,
+including data loss or damaged media.
+
+Permissions beyond this license require written consent from the author:
+https://github.com/Molinays
