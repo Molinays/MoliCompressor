@@ -125,10 +125,9 @@ More flags (`--crf`, `--container`, `--encoder`, `--speed`, `--resolution`, `--f
 
 ## Website
 
-The marketing site lives in [`site/`](site/index.html) — a single static page (no build step, no
-CDN): electric-blue HUD styling, a WebGL plasma shader, particles, a compressing CSS-3D cube,
-terminal typing and animations that are not disabled by `prefers-reduced-motion`. Open it locally, or enable **Settings → Pages → Source: GitHub Actions** to
-publish it with `.github/workflows/pages.yml`.
+The website lives in [`site/`](site/index.html): a static page with no build step and no external
+requests, styled like the app (black, hairline borders, one blue). It is published to GitHub Pages by
+`.github/workflows/pages.yml`: <https://molinays.github.io/MoliCompressor/>
 
 ## License
 
