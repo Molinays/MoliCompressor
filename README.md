@@ -106,8 +106,7 @@ run. Version 1.0.9 is a Windows-only release.
 
 The updater endpoint is
 `https://github.com/Molinays/MoliCompressor/releases/latest/download/latest.json`. Every package is
-signed with minisign and verified before it runs, so a tampered download is rejected. See
-[RELEASING.md](RELEASING.md) for the release procedure.
+signed with minisign and verified before it runs, so a tampered download is rejected.
 
 ## Command line
 
@@ -130,12 +129,6 @@ The marketing site lives in [`site/`](site/index.html) — a single static page 
 CDN): electric-blue HUD styling, a WebGL plasma shader, particles, a compressing CSS-3D cube,
 terminal typing and animations that are not disabled by `prefers-reduced-motion`. Open it locally, or enable **Settings → Pages → Source: GitHub Actions** to
 publish it with `.github/workflows/pages.yml`.
-
-## Documentation
-
-- [User guide](docs/USER-GUIDE.md) — every screen and setting explained.
-- [Building](docs/BUILDING.md) — toolchains, local builds, screenshots, CI.
-- [Releasing](RELEASING.md) — versions, signing keys, GitHub release.
 
 ## License
 
