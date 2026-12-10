@@ -34,15 +34,17 @@ const show = (name) => {
 tabs.forEach((tab) => tab.addEventListener("click", () => show(tab.dataset.shot)));
 show("queue");
 
-// Header: mark the section being read.
+// Header: mark the section being read. At the end of the page that is always the
+// last one, even when it is too short to reach the middle of a tall screen.
 const links = [...document.querySelectorAll(".topbar .tabs a")];
-const spy = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      const link = links.find((a) => a.hash === `#${entry.target.id}`);
-      if (link) link.setAttribute("aria-current", String(entry.isIntersecting));
-    });
-  },
-  { rootMargin: "-40% 0px -55% 0px" },
-);
-document.querySelectorAll("main section[id]").forEach((section) => spy.observe(section));
+const sections = links.map((link) => document.querySelector(link.hash));
+const mark = () => {
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const current = atEnd
+    ? sections.at(-1)
+    : sections.filter((section) => section.getBoundingClientRect().top <= window.innerHeight * 0.45).pop();
+  links.forEach((link, i) => link.setAttribute("aria-current", String(sections[i] === current)));
+};
+window.addEventListener("scroll", mark, { passive: true });
+window.addEventListener("resize", mark);
+mark();

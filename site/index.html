@@ -10,7 +10,7 @@
       content="Batch video and photo compressor for Windows and Linux. 11 presets, GPU encoding, predicted final size, signed updates."
     />
     <link rel="icon" href="assets/icon.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
     <div class="glow-field" aria-hidden="true"></div>
@@ -147,7 +147,7 @@
             stopping the others. If the PC shuts down, finished files stay finished.
           </p>
           <figure class="window">
-            <img src="assets/queue.png" width="1240" height="880" loading="lazy" alt="The Queue tab with progress, sizes and status for six files" />
+            <img class="crop-queue" src="assets/queue.png" width="1240" height="880" loading="lazy" alt="The Queue tab with progress, sizes and status for six files" />
           </figure>
         </div>
         <div class="shot" data-panel="console">
@@ -155,7 +155,7 @@
             When a file fails, the console shows the exact FFmpeg command, its output and the error.
           </p>
           <figure class="window">
-            <img src="assets/console.png" width="1240" height="880" loading="lazy" alt="The console open under the queue, showing the FFmpeg command" />
+            <img class="crop-console" src="assets/console.png" width="1240" height="880" loading="lazy" alt="The console open under the queue, showing the FFmpeg command" />
           </figure>
         </div>
         <div class="shot" data-panel="info">
@@ -164,7 +164,7 @@
             installed only when you click.
           </p>
           <figure class="window">
-            <img src="assets/info.png" width="1240" height="880" loading="lazy" alt="The Info tab with graphics card, system and dependencies" />
+            <img class="crop-info" src="assets/info.png" width="1240" height="880" loading="lazy" alt="The Info tab with graphics card, system and dependencies" />
           </figure>
         </div>
       </section>
@@ -194,6 +194,6 @@
       <a href="https://github.com/Molinays/MoliCompressor">Source and releases on GitHub</a>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="main.js?v=2"></script>
   </body>
 </html>
