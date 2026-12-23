@@ -1,12 +1,12 @@
 # MoliCompressor
 
 **Batch video & photo compressor for Windows and Linux.** Drop a folder, pick a preset, and every
-file is encoded one at a time with a real progress bar, an ETA and a predicted final size. The GPU
+file is encoded with a real progress bar, an ETA and a predicted final size. The GPU
 does the encoding whenever the machine has one.
 
 ![MoliCompressor — Compress tab](site/assets/compress.png)
 
-Current version: **1.1.0**.
+Current version: **1.2.0**.
 
 > MoliCompressor is **proprietary software**; it is not open source. See [LICENSE](LICENSE).
 > Screenshot files are kept in `site/assets/` so they render in this README on GitHub.
@@ -30,7 +30,8 @@ Current version: **1.1.0**.
 - **Audio like a real encoder.** Primary track, all tracks, **all tracks mixed into one**, or only
   the tracks you list (`1,3`). Plus codec, bitrate, sample rate and channel layout.
 - **Subtitles, metadata, fast start, deinterlace, denoise, keyframe interval, bitrate cap.**
-- **Photos too.** JPEG, PNG and WebP with quality and max-edge control.
+- **Photos too.** JPEG, PNG and WebP with quality and max-edge control, several at once, with EXIF
+  data preserved or removed.
 - **Console when something breaks.** One button shows the exact FFmpeg command, its output and the
   error that made a file fail.
 - **Self-updating.** Signed releases from GitHub; the app checks quietly at startup and installs only
@@ -93,14 +94,14 @@ Everything is an override on top of the preset, applied to the whole queue at st
 
 ## Install
 
-**Windows** — download `MoliCompressor_1.1.0_x64-setup.exe` from
+**Windows** — download `MoliCompressor_1.2.0_x64-setup.exe` from
 [Releases](https://github.com/Molinays/MoliCompressor/releases) (per-user install, no admin rights),
-or run the single-file `MoliCompressor_1.1.0_portable.exe`. It carries FFmpeg and FFprobe and
+or run the single-file `MoliCompressor_1.2.0_portable.exe`. It carries FFmpeg and FFprobe and
 starts without installing the app.
 
 **Linux** — the latest available `.AppImage` is still version 1.0.8; download it from the
 [v1.0.8 release](https://github.com/Molinays/MoliCompressor/releases/tag/v1.0.8), `chmod +x` it and
-run. Version 1.1.0 is a Windows-only release.
+run. Versions 1.0.9 and later are Windows-only.
 
 ## Updates
 
